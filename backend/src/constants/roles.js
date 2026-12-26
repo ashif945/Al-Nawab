@@ -1,0 +1,127 @@
+const ROLES = Object.freeze({
+  CUSTOMER: "CUSTOMER",
+  SUPER_ADMIN: "SUPER_ADMIN",
+  MANAGER: "MANAGER",
+  KITCHEN_STAFF: "KITCHEN_STAFF",
+  WAITER: "WAITER",
+  DELIVERY_STAFF: "DELIVERY_STAFF",
+});
+
+const ALL_ROLES = Object.freeze(Object.values(ROLES));
+
+const STAFF_ROLES = Object.freeze([
+  ROLES.SUPER_ADMIN,
+  ROLES.MANAGER,
+  ROLES.KITCHEN_STAFF,
+  ROLES.WAITER,
+  ROLES.DELIVERY_STAFF,
+]);
+
+const PERMISSIONS = Object.freeze({
+  PROFILE_READ_OWN: "profile:read:own",
+  PROFILE_UPDATE_OWN: "profile:update:own",
+
+  USERS_READ: "users:read",
+  USERS_CREATE_STAFF: "users:create:staff",
+  USERS_MANAGE: "users:manage",
+  ROLES_ASSIGN: "roles:assign",
+
+  MENU_READ: "menu:read",
+  MENU_MANAGE: "menu:manage",
+
+  RESERVATIONS_CREATE_OWN: "reservations:create:own",
+  RESERVATIONS_READ_OWN: "reservations:read:own",
+  RESERVATIONS_MANAGE: "reservations:manage",
+
+  TABLES_READ: "tables:read",
+  TABLES_ASSIGN: "tables:assign",
+
+  ORDERS_CREATE_OWN: "orders:create:own",
+  ORDERS_READ_OWN: "orders:read:own",
+  ORDERS_READ_ALL: "orders:read:all",
+  ORDERS_MANAGE: "orders:manage",
+
+  KITCHEN_QUEUE_READ: "kitchen:queue:read",
+  KITCHEN_ORDER_UPDATE: "kitchen:order:update",
+
+  DELIVERY_READ_ASSIGNED: "delivery:read:assigned",
+  DELIVERY_STATUS_UPDATE: "delivery:status:update",
+
+  ANALYTICS_READ: "analytics:read",
+  SETTINGS_MANAGE: "settings:manage",
+});
+
+const ROLE_PERMISSIONS = Object.freeze({
+  [ROLES.SUPER_ADMIN]: Object.freeze(Object.values(PERMISSIONS)),
+
+  [ROLES.MANAGER]: Object.freeze([
+    PERMISSIONS.PROFILE_READ_OWN,
+    PERMISSIONS.PROFILE_UPDATE_OWN,
+    PERMISSIONS.USERS_READ,
+    PERMISSIONS.MENU_READ,
+    PERMISSIONS.MENU_MANAGE,
+    PERMISSIONS.RESERVATIONS_MANAGE,
+    PERMISSIONS.TABLES_READ,
+    PERMISSIONS.TABLES_ASSIGN,
+    PERMISSIONS.ORDERS_READ_ALL,
+    PERMISSIONS.ORDERS_MANAGE,
+    PERMISSIONS.KITCHEN_QUEUE_READ,
+    PERMISSIONS.KITCHEN_ORDER_UPDATE,
+    PERMISSIONS.DELIVERY_READ_ASSIGNED,
+    PERMISSIONS.ANALYTICS_READ,
+  ]),
+
+  [ROLES.KITCHEN_STAFF]: Object.freeze([
+    PERMISSIONS.PROFILE_READ_OWN,
+    PERMISSIONS.PROFILE_UPDATE_OWN,
+    PERMISSIONS.MENU_READ,
+    PERMISSIONS.KITCHEN_QUEUE_READ,
+    PERMISSIONS.KITCHEN_ORDER_UPDATE,
+  ]),
+
+  [ROLES.WAITER]: Object.freeze([
+    PERMISSIONS.PROFILE_READ_OWN,
+    PERMISSIONS.PROFILE_UPDATE_OWN,
+    PERMISSIONS.MENU_READ,
+    PERMISSIONS.TABLES_READ,
+    PERMISSIONS.TABLES_ASSIGN,
+    PERMISSIONS.RESERVATIONS_MANAGE,
+    PERMISSIONS.ORDERS_READ_ALL,
+    PERMISSIONS.ORDERS_MANAGE,
+  ]),
+
+  [ROLES.DELIVERY_STAFF]: Object.freeze([
+    PERMISSIONS.PROFILE_READ_OWN,
+    PERMISSIONS.PROFILE_UPDATE_OWN,
+    PERMISSIONS.DELIVERY_READ_ASSIGNED,
+    PERMISSIONS.DELIVERY_STATUS_UPDATE,
+  ]),
+
+  [ROLES.CUSTOMER]: Object.freeze([
+    PERMISSIONS.PROFILE_READ_OWN,
+    PERMISSIONS.PROFILE_UPDATE_OWN,
+    PERMISSIONS.MENU_READ,
+    PERMISSIONS.RESERVATIONS_CREATE_OWN,
+    PERMISSIONS.RESERVATIONS_READ_OWN,
+    PERMISSIONS.ORDERS_CREATE_OWN,
+    PERMISSIONS.ORDERS_READ_OWN,
+  ]),
+});
+
+function getPermissionsForRole(role) {
+  return ROLE_PERMISSIONS[role] || [];
+}
+
+function roleHasPermission(role, permission) {
+  return getPermissionsForRole(role).includes(permission);
+}
+
+module.exports = {
+  ROLES,
+  ALL_ROLES,
+  STAFF_ROLES,
+  PERMISSIONS,
+  ROLE_PERMISSIONS,
+  getPermissionsForRole,
+  roleHasPermission,
+};
